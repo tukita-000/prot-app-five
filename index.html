@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ギフト受け取り体験</title>
+  <style>
+    body {
+      font-family: "Noto Sans JP", sans-serif;
+      background: #f8f9fa;
+      margin: 0;
+      padding: 2rem;
+      color: #333;
+    }
+    h1, h2 {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    .gift-log, .analysis, .title {
+      max-width: 600px;
+      margin: 1.5rem auto;
+      background: #fff;
+      padding: 1.2rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .gift-item {
+      border-bottom: 1px solid #eee;
+      padding: 0.5rem 0;
+    }
+    .gift-item:last-child {
+      border: none;
+    }
+    button {
+      padding: 0.6rem 1rem;
+      border: none;
+      border-radius: 6px;
+      background: #ff7e67;
+      color: #fff;
+      cursor: pointer;
+      font-size: 1rem;
+      margin-top: 0.5rem;
+    }
+    button:hover { opacity: 0.9; }
+    .highlight {
+      font-size: 1.2rem;
+      color: #e85a4f;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎁 ギフト受け取り画面</h1>
+
+  <div class="gift-log" id="giftLog">
+    <h2>受け取ったギフト</h2>
+    <p>まだギフトはありません</p>
+  </div>
+
+  <div class="analysis">
+    <h2>傾向分析</h2>
+    <p id="analysisResult">ギフトを受け取ると分析結果が表示されます</p>
+    <button onclick="analyzeGifts()">傾向を分析する</button>
+  </div>
+
+  <div class="title">
+    <h2>称号</h2>
+    <p id="titleResult">まだ称号は生成されていません</p>
+    <button onclick="generateTitle()">称号を生成する</button>
+  </div>
+
+  <script>
+    // 仮の受け取りデータ（本来はサーバーから受け取る）
+    let gifts = [
+      { from: "太郎", type: "ありがとう" },
+      { from: "花子", type: "応援してます" },
+      { from: "次郎", type: "ありがとう" },
+      { from: "真央", type: "共感します" },
+      { from: "ケン", type: "ありがとう" },
+    ];
+
+    const giftLog = document.getElementById("giftLog");
+    const analysisResult = document.getElementById("analysisResult");
+    const titleResult = document.getElementById("titleResult");
+
+    // 初期表示
+    function renderGifts() {
+      giftLog.innerHTML = "<h2>受け取ったギフト</h2>";
+      gifts.forEach(g => {
+        let div = document.createElement("div");
+        div.className = "gift-item";
+        div.textContent = `${g.from} さんから「${g.type}」を受け取りました`;
+        giftLog.appendChild(div);
+      });
+    }
+    renderGifts();
+
+    // 分析処理
+    let analysisData = {};
+    function analyzeGifts() {
+      analysisData = {};
+      gifts.forEach(g => {
+        if (!analysisData[g.type]) analysisData[g.type] = 0;
+        analysisData[g.type]++;
+      });
+
+      let resultText = "あなたの傾向：<br>";
+      for (let type in analysisData) {
+        resultText += `「${type}」を ${analysisData[type]} 回受け取りました<br>`;
+      }
+      analysisResult.innerHTML = resultText;
+    }
+
+    // 称号生成
+    function generateTitle() {
+      if (Object.keys(analysisData).length === 0) {
+        titleResult.textContent = "まず傾向分析をしてください";
+        return;
+      }
+
+      let maxType = Object.keys(analysisData).reduce((a, b) =>
+        analysisData[a] > analysisData[b] ? a : b
+      );
+
+      let title = "";
+      switch (maxType) {
+        case "ありがとう":
+          title = "🌟 感謝を集める人";
+          break;
+        case "応援してます":
+          title = "🔥 応援される挑戦者";
+          break;
+        case "支援します":
+          title = "🤝 信頼の架け橋";
+          break;
+        case "共感します":
+          title = "💞 共感の達人";
+          break;
+        default:
+          title = "🎁 ギフトの達人";
+      }
+
+      titleResult.innerHTML = `あなたの称号は <span class="highlight">${title}</span> です`;
+    }
+  </script>
+</body>
+</html>
